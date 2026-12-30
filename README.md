@@ -64,7 +64,7 @@ Download from **[Releases](https://github.com/shalamand3r/DockMoji/releases)** o
 
 Open **Settings → DockMoji**. The preview works like the real bar, and changes apply right away, even while the keyboard is open.
 
-- **Position:** between the globe and the microphone, or on top of the suggestions. In landscape, the bottom one becomes a small Dock next to the keys, on the side without the notch or Dynamic Island. iPhones with a Home Button and iPads always use the suggestions.
+- **Position:** between the globe and the microphone, or on top of the suggestions. Keyboards without suggestions, like the number pad, use the bottom one. In landscape, the bottom one becomes a small Dock next to the keys, on the side without the notch or Dynamic Island. iPhones with a Home Button and iPads always use the suggestions.
 - **Words While Typing:** on top of the suggestions, emojis only show between words. While you type one, you get suggestions and corrections.
 - **Emojis:** your frequently used ones, in the same order as on the emoji keyboard, or your own custom ones
 - **Touch and Hold:** repeat the emoji faster and faster, pick a skin tone, or do nothing

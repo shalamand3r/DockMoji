@@ -69,6 +69,21 @@ static BOOL DockMojiHasRoomBelow(UIView *view) {
     return CGRectGetWidth(view.bounds) <= CGRectGetWidth(UIScreen.mainScreen.fixedCoordinateSpace.bounds) + 1; // it is wider in landscape
 }
 
+static BOOL DockMojiHasSuggestions(UIView *dock) { // number keyboards and the address bar in safari have none
+    for (UIView *place in DockMojiPlaces) {
+        if (![NSStringFromClass(place.class) isEqualToString:@"TUIPredictionView"] || !place.window || place.window != dock.window) continue;
+        UIView *view = place;
+        while (view && !view.hidden) view = view.superview;
+        if (!view) return YES;
+    }
+    return NO;
+}
+
+static void DockMojiSuggestionsChange(UIView *words) {
+    [DockMojiPlaces addObject:words];
+    if (DockMojiNow.place == DockMojiPlaceSuggestions) for (UIView *place in DockMojiPlaces) if (place != words) [place setNeedsLayout];
+}
+
 #pragma mark - At the bottom
 
 static void DockMojiShowItem(UIView *item, BOOL shows) {
@@ -97,7 +112,7 @@ static void DockMojiPushItems(UIKeyboardDockView *dock, DockMojiEdge edge, BOOL 
 static void DockMojiLayoutDockView(UIKeyboardDockView *dock) {
     [DockMojiPlaces addObject:dock];
     UIView *left = dock.leftDockItem.view, *right = dock.rightDockItem.view, *center = dock.centerDockItem.view;
-    BOOL shows = DockMojiNow.enabled && DockMojiNow.place == DockMojiPlaceBottom && (DockMojiHasRoomBelow(dock) || DockMojiFreeEdge(dock) != DockMojiEdgeBottom);
+    BOOL shows = DockMojiNow.enabled && DockMojiCanType() && (DockMojiNow.place == DockMojiPlaceBottom || !DockMojiHasSuggestions(dock)) && (DockMojiHasRoomBelow(dock) || DockMojiFreeEdge(dock) != DockMojiEdgeBottom);
     DockMojiEdge edge = DockMojiFreeEdge(dock);
     BOOL hides = shows && DockMojiNow.hidesButtons;
     DockMojiShowItem(left, !hides);
@@ -195,7 +210,7 @@ static void DockMojiSwap(UIView *view, BOOL comes, float from, CFTimeInterval be
 
 static void DockMojiLayoutSuggestions(TUIPredictionView *words) {
     [DockMojiPlaces addObject:words];
-    BOOL uses = words.window && DockMojiNow.enabled && (DockMojiNow.place == DockMojiPlaceSuggestions || (!DockMojiHasRoomBelow(words) && DockMojiFreeEdge(words) == DockMojiEdgeBottom)), shows = uses && !DockMojiShowsWords && !DockMojiNeedsWords;
+    BOOL uses = words.window && DockMojiNow.enabled && DockMojiCanType() && (DockMojiNow.place == DockMojiPlaceSuggestions || (!DockMojiHasRoomBelow(words) && DockMojiFreeEdge(words) == DockMojiEdgeBottom)), shows = uses && !DockMojiShowsWords && !DockMojiNeedsWords;
     NSArray<UISwipeGestureRecognizer *> *swipes = objc_getAssociatedObject(words, DockMojiSwipeKey);
     if (uses && !swipes) {
         swipes = @[[UISwipeGestureRecognizer new], [UISwipeGestureRecognizer new]];
@@ -256,6 +271,17 @@ static BOOL DockMojiListNeedsWords(TIAutocorrectionList *list) {
 - (void)layoutSubviews {
     %orig;
     DockMojiLayoutSuggestions((TUIPredictionView *)self);
+}
+
+- (void)didMoveToWindow {
+    %orig;
+    DockMojiSuggestionsChange((UIView *)self);
+}
+
+- (void)setHidden:(BOOL)hidden {
+    BOOL changes = ((UIView *)self).hidden != hidden;
+    %orig;
+    if (changes) DockMojiSuggestionsChange((UIView *)self);
 }
 
 - (void)_didRecognizeTapGesture:(UIGestureRecognizer *)tap {

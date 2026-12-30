@@ -5,3 +5,4 @@ NSArray<NSString *> *DockMojiSplit(NSString *text);           // every emoji in 
 NSArray<NSString *> *DockMojiTonesOf(NSString *emoji);        // without a tone first nil if it has none
 UIImage *DockMojiPicture(NSString *emoji, CGFloat size);      // drawn larger so it can grow
 void DockMojiType(NSString *emoji);                           // like a key that was pressed
+BOOL DockMojiCanType(void);                                   // passwords take no emojis

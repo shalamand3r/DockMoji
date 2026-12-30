@@ -13,9 +13,21 @@
 - (void)emojiUsed:(UIKeyboardEmoji *)emoji;
 @end
 
+@interface UIKeyboardTaskQueue : NSObject
+- (void)addTask:(void (^)(id context))task;
+@end
+
 @interface UIKeyboardImpl : UIView
+@property (nonatomic, readonly) UIKeyboardTaskQueue *taskQueue;
+@property (nonatomic, readonly) id inputDelegate;
 + (instancetype)activeInstance;
 - (void)addInputString:(NSString *)string withFlags:(NSUInteger)flags;
+- (void)handleKeyWithString:(NSString *)string forKeyEvent:(id)event executionContext:(id)context;
+@end
+
+@interface NSObject (DockMojiField)
+- (BOOL)requiresKeyEvents;
+- (id<UITextInputTraits>)textInputTraits;
 @end
 
 static NSString *const DockMojiFirst = @"😂❤️😍🤣😊🙏💕😭😘👍😅👏😁🔥💔💖💙😢🤔😆🙄💪😉👌🤗💜😔😎😇🌹🤦🎉💞✌️✨🤷😱😌🌸🙌";
@@ -85,11 +97,25 @@ UIImage *DockMojiPicture(NSString *emoji, CGFloat size) {
     return picture;
 }
 
+static UIKeyboardImpl *DockMojiKeyboard(void) {
+    Class keyboard = NSClassFromString(@"UIKeyboardImpl");
+    return [keyboard respondsToSelector:@selector(activeInstance)] ? [keyboard activeInstance] : nil;
+}
+
+BOOL DockMojiCanType(void) {
+    UIKeyboardImpl *keyboard = DockMojiKeyboard();
+    id field = [keyboard respondsToSelector:@selector(inputDelegate)] ? keyboard.inputDelegate : nil;
+    if ([field respondsToSelector:@selector(textInputTraits)]) field = [field textInputTraits]; // of a web page
+    return ![field respondsToSelector:@selector(isSecureTextEntry)] || ![field isSecureTextEntry];
+}
+
 void DockMojiType(NSString *emoji) {
-    Class keyboardClass = NSClassFromString(@"UIKeyboardImpl");
-    UIKeyboardImpl *keyboard = [keyboardClass respondsToSelector:@selector(activeInstance)] ? [keyboardClass activeInstance] : nil;
-    if (![keyboard respondsToSelector:@selector(addInputString:withFlags:)]) return;
-    [keyboard addInputString:emoji withFlags:DockMojiFlags];
+    UIKeyboardImpl *keyboard = DockMojiKeyboard();
+    id field = [keyboard respondsToSelector:@selector(inputDelegate)] ? keyboard.inputDelegate : nil;
+    if ([field respondsToSelector:@selector(requiresKeyEvents)] && [field requiresKeyEvents] && [keyboard respondsToSelector:@selector(taskQueue)] && [keyboard respondsToSelector:@selector(handleKeyWithString:forKeyEvent:executionContext:)]) {
+        [keyboard.taskQueue addTask:^(id context) { [keyboard handleKeyWithString:emoji forKeyEvent:nil executionContext:context]; }]; // web pages only listen to keys
+    } else if ([keyboard respondsToSelector:@selector(addInputString:withFlags:)]) [keyboard addInputString:emoji withFlags:DockMojiFlags];
+    else return;
     Class emojiClass = NSClassFromString(@"UIKeyboardEmoji"), preferences = NSClassFromString(@"UIKeyboardEmojiPreferences");
     if (![emojiClass respondsToSelector:@selector(emojiWithString:withVariantMask:)] || ![preferences instancesRespondToSelector:@selector(emojiUsed:)]) return;
     [[preferences sharedInstance] emojiUsed:[emojiClass emojiWithString:emoji withVariantMask:0]];
