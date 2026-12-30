@@ -1,0 +1,11 @@
+Package: com.shalamand3r.dockmoji
+Name: DockMoji
+Version: 1.0
+Architecture: iphoneos-arm64
+Description: Barmoji, reimagined
+Maintainer: shalamand3r
+Author: shalamand3r
+Section: Tweaks
+Icon: https://shalamand3r.github.io/icons/dockmoji.png
+SileoDepiction: https://shalamand3r.github.io/depictions/dockmoji.json
+Depends: firmware (>= 15.0), ellekit | mobilesubstrate (>= 0.9.5000), preferenceloader
