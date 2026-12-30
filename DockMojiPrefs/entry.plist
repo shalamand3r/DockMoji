@@ -1,0 +1,10 @@
+{
+    entry = {
+        bundle = DockMojiPrefs;
+        cell = PSLinkCell;
+        detail = DockMojiRootListController;
+        icon = icon.png;
+        isController = 1;
+        label = "DockMoji";
+    };
+}
