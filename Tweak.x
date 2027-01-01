@@ -114,7 +114,7 @@ static void DockMojiLayoutDockView(UIKeyboardDockView *dock) {
     UIView *left = dock.leftDockItem.view, *right = dock.rightDockItem.view, *center = dock.centerDockItem.view;
     BOOL shows = DockMojiNow.enabled && DockMojiCanType() && (DockMojiNow.place == DockMojiPlaceBottom || !DockMojiHasSuggestions(dock)) && (DockMojiHasRoomBelow(dock) || DockMojiFreeEdge(dock) != DockMojiEdgeBottom);
     DockMojiEdge edge = DockMojiFreeEdge(dock);
-    BOOL hides = shows && DockMojiNow.hidesButtons;
+    BOOL hides = shows && DockMojiNow.hidesButtons && DockMojiNow.place == DockMojiPlaceBottom; // there is no switch for it with the suggestions
     DockMojiShowItem(left, !hides);
     DockMojiShowItem(right, !hides);
 

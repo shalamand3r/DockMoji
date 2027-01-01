@@ -15,7 +15,7 @@ DockMoji_FILES = Tweak.x DockMojiBar.m DockMojiEmoji.m DockMojiPlate.m DockMojiS
 DockMoji_FRAMEWORKS = UIKit QuartzCore CoreGraphics
 DockMoji_CFLAGS = -fobjc-arc -Wall -Wextra -Wno-unused-parameter
 
-# The preview borrows the bar from the tweak, which is in Settings too.
+# the preview borrows the bar from the tweak, which is in settings too
 DockMojiPrefs_FILES = DockMojiPrefs/DockMojiRootListController.m DockMojiPrefs/DockMojiPreview.m
 DockMojiPrefs_INSTALL_PATH = /Library/PreferenceBundles
 DockMojiPrefs_FRAMEWORKS = UIKit QuartzCore CoreGraphics
@@ -29,4 +29,4 @@ include $(THEOS_MAKE_PATH)/bundle.mk
 internal-stage::
 	$(ECHO_NOTHING)mkdir -p $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences$(ECHO_END)
 	$(ECHO_NOTHING)cp DockMojiPrefs/entry.plist $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/DockMojiPrefs.plist$(ECHO_END)
-	$(ECHO_NOTHING)chmod -R a+rX $(THEOS_STAGING_DIR)$(ECHO_END) # Apps and Settings run as mobile.
+	$(ECHO_NOTHING)chmod -R a+rX $(THEOS_STAGING_DIR)$(ECHO_END) # apps and settings run as mobile

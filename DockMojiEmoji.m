@@ -34,11 +34,11 @@ static NSString *const DockMojiFirst = @"😂❤️😍🤣😊🙏💕😭😘�
 
 static const NSUInteger DockMojiFlags = 0xa; // what the emoji keyboard sends
 
-static BOOL DockMojiIsEmoji(NSString *piece) {
-    UTF32Char first = [piece characterAtIndex:0];
-    if (piece.length > 1 && CFStringIsSurrogateHighCharacter(first) && CFStringIsSurrogateLowCharacter([piece characterAtIndex:1])) first = CFStringGetLongCharacterForSurrogatePair(first, [piece characterAtIndex:1]);
-    if (first >= 0x1F000) return YES;
-    return (first >= 0x203C && first <= 0x3299) || [piece rangeOfString:@"\uFE0F"].location != NSNotFound;
+static BOOL DockMojiIsEmoji(NSString *piece) { // © and 1 are only emojis with the invisible mark behind them
+    static NSRegularExpression *emoji;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ emoji = [NSRegularExpression regularExpressionWithPattern:@"^(?:\\p{Emoji_Presentation}|[\\p{Emoji}&&[\\u2600-\\U0010FFFF]]|\\p{Emoji}\\uFE0F)(?!\\uFE0E)" options:0 error:nil]; });
+    return [emoji firstMatchInString:piece options:0 range:NSMakeRange(0, piece.length)] != nil;
 }
 
 NSArray<NSString *> *DockMojiSplit(NSString *text) {
@@ -71,7 +71,7 @@ NSArray<NSString *> *DockMojiTonesOf(NSString *emoji) {
     id token = ((id (*)(id, SEL, id, id))objc_msgSend)(tokenClass, make, emoji, nil);
     if (![token respondsToSelector:variants] || ![token respondsToSelector:plain]) return nil;
     NSArray<NSString *> *tones = ((id (*)(id, SEL))objc_msgSend)(token, variants);
-    if (![tones isKindOfClass:NSArray.class] || (tones.count != 5 && tones.count != 6)) return nil; // two people have 25.
+    if (![tones isKindOfClass:NSArray.class] || (tones.count != 5 && tones.count != 6)) return nil; // two people have 25
     NSMutableOrderedSet *all = [NSMutableOrderedSet orderedSet];
     id base = CFBridgingRelease(((void *(*)(id, SEL))objc_msgSend)(token, plain)); // copy… hands it over
     NSString *string = [base valueForKey:@"string"];
